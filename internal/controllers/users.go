@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
+	"example/devbook/internal/responses"
 	"example/devbook/models"
 	"fmt"
 	"io"
-	"log"
 	"net/http"
 )
 
@@ -15,35 +15,36 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("create user")
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
-		log.Fatal("Error create user", err)
+		responses.Err(w, http.StatusUnprocessableEntity, err)
+		return
 	}
 
 	var user models.User
 
 	if err = json.Unmarshal(body, &user); err != nil {
-		log.Fatal("Error create user", err)
+		responses.Err(w, http.StatusBadRequest, err)
+		return
 	}
 
 	db, err := db.Connect()
 
 	if err != nil {
-		log.Fatal("Error create user", err)
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
 	}
 
 	defer db.Close()
 
 	repo := repositories.NewRepoUsers(db)
 	id, err := repo.Create(user)
-
-	fmt.Println("result", id)
+	user.ID = int(id)
 
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		w.Write([]byte(err.Error()))
+		responses.Err(w, http.StatusInternalServerError, err)
 		return
 	}
 
-	fmt.Fprintf(w, "Last inserted id is: %d", id)
+	responses.JSON(w, 200, user)
 }
 
 func GetUser(w http.ResponseWriter, r *http.Request) {
