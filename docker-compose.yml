@@ -1,0 +1,12 @@
+services:
+  go-db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - volume-go-db:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+volumes:
+  volume-go-db:

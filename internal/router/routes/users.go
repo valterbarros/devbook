@@ -1,30 +1,39 @@
 package routes
 
-import "net/http"
+import (
+	"example/devbook/internal/controllers"
+	"net/http"
+)
 
 var routeUsers = []Route{
 	{
 		URI:     "/users",
 		Method:  http.MethodPost,
-		Fn:      func(w http.ResponseWriter, r *http.Request) {},
+		Fn:      controllers.CreateUser,
 		HasAuth: false,
 	},
 	{
 		URI:     "/users",
 		Method:  http.MethodGet,
-		Fn:      func(w http.ResponseWriter, r *http.Request) {},
+		Fn:      controllers.GetUsers,
 		HasAuth: false,
 	},
 	{
 		URI:     "/users/{userId}",
 		Method:  http.MethodGet,
-		Fn:      func(w http.ResponseWriter, r *http.Request) {},
+		Fn:      controllers.GetUser,
 		HasAuth: false,
 	},
 	{
 		URI:     "/users/{userId}",
 		Method:  http.MethodPut,
-		Fn:      func(w http.ResponseWriter, r *http.Request) {},
+		Fn:      controllers.UpdateUser,
+		HasAuth: false,
+	},
+	{
+		URI:     "/users/{userId}",
+		Method:  http.MethodDelete,
+		Fn:      controllers.DeleteUser,
 		HasAuth: false,
 	},
 }
