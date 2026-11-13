@@ -81,3 +81,13 @@ func (u users) UserById(id int) (models.User, error) {
 
 	return user, nil
 }
+
+func (u users) Update(id int, user models.User) error {
+	_, err := u.db.Exec("update users set name = $1, nick = $2, email = $3 where id = $4", user.Name, user.Nick, user.Email, id)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}

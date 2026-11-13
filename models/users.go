@@ -15,8 +15,8 @@ type User struct {
 	CreatedAt time.Time `json:"createdAt,omitempty"`
 }
 
-func (u *User) Prepare() error {
-	if err := u.valid(); err != nil {
+func (u *User) Prepare(step string) error {
+	if err := u.valid(step); err != nil {
 		return err
 	}
 
@@ -25,7 +25,7 @@ func (u *User) Prepare() error {
 	return nil
 }
 
-func (u *User) valid() error {
+func (u *User) valid(step string) error {
 	if u.Name == "" {
 		return errors.New("The name is required and can't be blank")
 	}
@@ -38,7 +38,7 @@ func (u *User) valid() error {
 		return errors.New("The email is required and can't be blank")
 	}
 
-	if u.Password == "" {
+	if step == "newUser" && u.Password == "" {
 		return errors.New("The password is required and can't be blank")
 	}
 
