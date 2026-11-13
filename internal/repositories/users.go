@@ -56,3 +56,28 @@ func (u users) Search(nameOrNick string) ([]models.User, error) {
 
 	return users, nil
 }
+
+func (u users) UserById(id int) (models.User, error) {
+	lines, err := u.db.Query("select id, name, nick, email, createdAt from users where id = $1", id)
+
+	if err != nil {
+		return models.User{}, err
+	}
+	defer lines.Close()
+
+	var user models.User
+
+	if lines.Next() {
+		if err = lines.Scan(
+			&user.ID,
+			&user.Name,
+			&user.Nick,
+			&user.Email,
+			&user.CreatedAt,
+		); err != nil {
+			return models.User{}, err
+		}
+	}
+
+	return user, nil
+}
