@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 )
 
 func CreateUser(w http.ResponseWriter, r *http.Request) {
@@ -22,6 +23,11 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 	var user models.User
 
 	if err = json.Unmarshal(body, &user); err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
+	if err = user.Prepare(); err != nil {
 		responses.Err(w, http.StatusBadRequest, err)
 		return
 	}
@@ -52,7 +58,26 @@ func GetUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func GetUsers(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Pegando todos os usuarios"))
+	nameOrNick := strings.ToLower(r.URL.Query().Get("user"))
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoUsers(db)
+	users, err := repo.Search(nameOrNick)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, 200, users)
 }
 
 func UpdateUser(w http.ResponseWriter, r *http.Request) {
