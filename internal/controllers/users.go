@@ -140,7 +140,6 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 	defer db.Close()
 
 	repo := repositories.NewRepoUsers(db)
-	// TODO
 	err = repo.Update(id, user)
 
 	if err != nil {
@@ -152,5 +151,25 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func DeleteUser(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Deletar usuario"))
+	params := mux.Vars(r)
+	id, err := strconv.Atoi(params["userId"])
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoUsers(db)
+	err = repo.Delete(id)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, 200, nil)
 }

@@ -2,8 +2,11 @@ package models
 
 import (
 	"errors"
+	"example/devbook/internal/security"
 	"strings"
 	"time"
+
+	"github.com/badoux/checkmail"
 )
 
 type User struct {
@@ -20,7 +23,9 @@ func (u *User) Prepare(step string) error {
 		return err
 	}
 
-	u.format()
+	if err := u.format(step); err != nil {
+		return err
+	}
 
 	return nil
 }
@@ -38,6 +43,10 @@ func (u *User) valid(step string) error {
 		return errors.New("The email is required and can't be blank")
 	}
 
+	if err := checkmail.ValidateFormat(u.Email); err != nil {
+		return errors.New("The email is invalid")
+	}
+
 	if step == "newUser" && u.Password == "" {
 		return errors.New("The password is required and can't be blank")
 	}
@@ -45,8 +54,19 @@ func (u *User) valid(step string) error {
 	return nil
 }
 
-func (u *User) format() {
+func (u *User) format(step string) error {
 	u.Name = strings.TrimSpace(u.Name)
 	u.Nick = strings.TrimSpace(u.Nick)
 	u.Email = strings.TrimSpace(u.Email)
+
+	if step == "newUser" {
+		passWithHash, err := security.Hash(u.Password)
+		if err != nil {
+			return err
+		}
+
+		u.Password = string(passWithHash)
+	}
+
+	return nil
 }

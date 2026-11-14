@@ -91,3 +91,13 @@ func (u users) Update(id int, user models.User) error {
 
 	return nil
 }
+
+func (u users) Delete(id int) error {
+	_, err := u.db.Exec("delete from users where id = $1", id)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
