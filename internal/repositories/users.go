@@ -133,3 +133,13 @@ func (u users) Follow(userId, followId int) error {
 
 	return nil
 }
+
+func (u users) UnFollow(userId, followId int) error {
+	_, err := u.db.Exec("delete from followers where user_id = $1 and follower_id = $2;", userId, followId)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}

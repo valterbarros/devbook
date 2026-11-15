@@ -208,6 +208,11 @@ func FollowUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if id == followId {
+		responses.Err(w, http.StatusForbidden, errors.New("Its not possible to follow youself"))
+		return
+	}
+
 	db, err := db.Connect()
 
 	if err != nil {
@@ -220,6 +225,40 @@ func FollowUser(w http.ResponseWriter, r *http.Request) {
 	repo := repositories.NewRepoUsers(db)
 
 	if err = repo.Follow(id, followId); err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, http.StatusNoContent, nil)
+}
+
+func UnFollowUser(w http.ResponseWriter, r *http.Request) {
+	params := mux.Vars(r)
+	id, err := strconv.Atoi(params["userId"])
+
+	followId, err := auth.ExtractUserId(r)
+	if err != nil {
+		responses.Err(w, http.StatusUnauthorized, err)
+		return
+	}
+
+	if id == followId {
+		responses.Err(w, http.StatusForbidden, errors.New("not possible do that"))
+		return
+	}
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoUsers(db)
+
+	if err = repo.UnFollow(id, followId); err != nil {
 		responses.Err(w, http.StatusInternalServerError, err)
 		return
 	}

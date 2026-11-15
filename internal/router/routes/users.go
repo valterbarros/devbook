@@ -42,4 +42,10 @@ var routeUsers = []Route{
 		Fn:      controllers.FollowUser,
 		HasAuth: true,
 	},
+	{
+		URI:     "/users/{userId}/unfollow",
+		Method:  http.MethodPost,
+		Fn:      controllers.UnFollowUser,
+		HasAuth: true,
+	},
 }
