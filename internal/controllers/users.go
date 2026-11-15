@@ -167,6 +167,17 @@ func DeleteUser(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	id, err := strconv.Atoi(params["userId"])
 
+	userIdToken, err := auth.ExtractUserId(r)
+	if err != nil {
+		responses.Err(w, http.StatusUnauthorized, err)
+		return
+	}
+
+	if userIdToken != id {
+		responses.Err(w, http.StatusForbidden, errors.New("It is not possible to run that"))
+		return
+	}
+
 	db, err := db.Connect()
 
 	if err != nil {
