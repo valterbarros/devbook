@@ -14,7 +14,10 @@ type Route struct {
 }
 
 func Configure(r *mux.Router) *mux.Router {
-	for _, route := range routeUsers {
+	routes := routeUsers
+	routes = append(routes, rotaLogin)
+
+	for _, route := range routes {
 		r.HandleFunc(route.URI, route.Fn).Methods(route.Method)
 	}
 

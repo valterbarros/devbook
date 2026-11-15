@@ -1,0 +1,57 @@
+package controllers
+
+import (
+	"encoding/json"
+	"example/devbook/internal/auth"
+	"example/devbook/internal/db"
+	"example/devbook/internal/repositories"
+	"example/devbook/internal/responses"
+	"example/devbook/internal/security"
+	"example/devbook/models"
+	"io"
+	"net/http"
+)
+
+func Login(w http.ResponseWriter, r *http.Request) {
+	body, err := io.ReadAll(r.Body)
+
+	if err != nil {
+		responses.Err(w, http.StatusUnprocessableEntity, err)
+		return
+	}
+
+	var user models.User
+	if err = json.Unmarshal(body, &user); err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+	}
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoUsers(db)
+	usr, err := repo.UserByEmail(user.Email)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	if err = security.CheckPass(usr.Password, user.Password); err != nil {
+		responses.Err(w, http.StatusUnauthorized, err)
+		return
+	}
+
+	token, err := auth.CreateToken(usr.ID)
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	w.Write([]byte(token))
+}

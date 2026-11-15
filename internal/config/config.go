@@ -12,6 +12,7 @@ import (
 var (
 	StrDatabase = ""
 	Port        = 0
+	SecretKey   []byte
 )
 
 func Load() {
@@ -27,6 +28,6 @@ func Load() {
 		Port = 1235
 	}
 
-	// postgres://postgres:postgres@localhost:5432/godb?sslmode=disable
 	StrDatabase = fmt.Sprintf("%s://%s:postgres@localhost:5432/%s?sslmode=disable", os.Getenv("DB_USER"), os.Getenv("DB_PASSWORD"), os.Getenv("DB_NOME"))
+	SecretKey = []byte(os.Getenv("SECRET_KEY"))
 }
