@@ -17,20 +17,20 @@ CREATE TABLE users(
 );
 
 CREATE TABLE followers(
-    users_id INT NOT NULL,
-    FOREIGN KEY (users_id)
+    user_id INT NOT NULL,
+    FOREIGN KEY (user_id)
     REFERENCES users(id)
     ON DELETE CASCADE,
 
-    seguidor_id INT NOT NULL,
-    FOREIGN KEY (seguidor_id)
+    follower_id INT NOT NULL,
+    FOREIGN KEY (follower_id)
     REFERENCES users(id)
     ON DELETE CASCADE,
 
-    PRIMARY KEY(users_id, seguidor_id)
+    PRIMARY KEY(user_id, follower_id)
 );
 
-CREATE TABLE folowers(
+CREATE TABLE posts(
     id SERIAL PRIMARY KEY,
     title VARCHAR(50) NOT NULL,
     content VARCHAR(300) NOT NULL,
