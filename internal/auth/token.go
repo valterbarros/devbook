@@ -57,3 +57,31 @@ func extractToken(r *http.Request) string {
 
 	return ""
 }
+
+func ExtractUserId(r *http.Request) (int, error) {
+	tk := extractToken(r)
+
+	token, err := jwt.Parse(tk, func(t *jwt.Token) (interface{}, error) {
+		if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil, fmt.Errorf("method sign unexpected! %v", t.Header["alg"])
+		}
+		return config.SecretKey, nil
+	})
+
+	if err != nil {
+		return 0, err
+	}
+
+	if permissions, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
+		// fmt.Println("permissions: ", strconv.pars permissions["userId"].(float64))
+		userId, ok := permissions["userId"].(float64)
+
+		if ok {
+			return int(userId), nil
+		}
+
+		return 0, errors.New("internal error converting")
+	}
+
+	return 0, errors.New("Token invalid")
+}

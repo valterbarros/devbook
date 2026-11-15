@@ -2,6 +2,8 @@ package controllers
 
 import (
 	"encoding/json"
+	"errors"
+	"example/devbook/internal/auth"
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
@@ -111,6 +113,17 @@ func GetUsers(w http.ResponseWriter, r *http.Request) {
 func UpdateUser(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	id, err := strconv.Atoi(params["userId"])
+
+	userIdToken, err := auth.ExtractUserId(r)
+	if err != nil {
+		responses.Err(w, http.StatusUnauthorized, err)
+		return
+	}
+
+	if userIdToken != id {
+		responses.Err(w, http.StatusForbidden, errors.New("It is not possible to run that"))
+		return
+	}
 
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
