@@ -48,4 +48,16 @@ var routeUsers = []Route{
 		Fn:      controllers.UnFollowUser,
 		HasAuth: true,
 	},
+	{
+		URI:     "/users/{userId}/followers",
+		Method:  http.MethodGet,
+		Fn:      controllers.FindFollowers,
+		HasAuth: true,
+	},
+	{
+		URI:     "/users/{userId}/following",
+		Method:  http.MethodGet,
+		Fn:      controllers.FindFollowing,
+		HasAuth: true,
+	},
 }

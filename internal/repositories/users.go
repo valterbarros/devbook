@@ -54,6 +54,10 @@ func (u users) Search(nameOrNick string) ([]models.User, error) {
 		users = append(users, user)
 	}
 
+	if err := lines.Err(); err != nil {
+		return nil, err
+	}
+
 	return users, nil
 }
 
@@ -142,4 +146,78 @@ func (u users) UnFollow(userId, followId int) error {
 	}
 
 	return nil
+}
+
+func (u users) Followers(id int) ([]models.User, error) {
+	lines, err := u.db.Query(`
+		select u.id, u.name, u.nick, u.email, u.createdAt from users u
+		join followers s on u.id = s.follower_id
+		where s.user_id = $1`, id)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer lines.Close()
+
+	var users []models.User
+
+	for lines.Next() {
+		var user models.User
+
+		if err = lines.Scan(
+			&user.ID,
+			&user.Name,
+			&user.Nick,
+			&user.Email,
+			&user.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+
+		users = append(users, user)
+	}
+
+	if err := lines.Err(); err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}
+
+func (u users) Following(id int) ([]models.User, error) {
+	lines, err := u.db.Query(`
+		select u.id, u.name, u.nick, u.email, u.createdAt from users u
+		join followers s on u.id = s.user_id
+		where s.follower_id = $1`, id)
+
+	if err != nil {
+		return nil, err
+	}
+
+	defer lines.Close()
+
+	var users []models.User
+
+	for lines.Next() {
+		var user models.User
+
+		if err = lines.Scan(
+			&user.ID,
+			&user.Name,
+			&user.Nick,
+			&user.Email,
+			&user.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+
+		users = append(users, user)
+	}
+
+	if err := lines.Err(); err != nil {
+		return nil, err
+	}
+
+	return users, nil
 }
