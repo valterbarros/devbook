@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"example/devbook/internal/middlewares"
 	"net/http"
 
 	"github.com/gorilla/mux"
@@ -18,7 +19,11 @@ func Configure(r *mux.Router) *mux.Router {
 	routes = append(routes, rotaLogin)
 
 	for _, route := range routes {
-		r.HandleFunc(route.URI, route.Fn).Methods(route.Method)
+		if route.HasAuth {
+			r.HandleFunc(route.URI, middlewares.Logger(middlewares.Auth(route.Fn))).Methods(route.Method)
+		} else {
+			r.HandleFunc(route.URI, middlewares.Logger(route.Fn)).Methods(route.Method)
+		}
 	}
 
 	return r

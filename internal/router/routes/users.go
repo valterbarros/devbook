@@ -16,7 +16,7 @@ var routeUsers = []Route{
 		URI:     "/users",
 		Method:  http.MethodGet,
 		Fn:      controllers.GetUsers,
-		HasAuth: false,
+		HasAuth: true,
 	},
 	{
 		URI:     "/users/{userId}",
