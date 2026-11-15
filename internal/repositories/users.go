@@ -123,3 +123,13 @@ func (u users) UserByEmail(email string) (models.User, error) {
 
 	return user, nil
 }
+
+func (u users) Follow(userId, followId int) error {
+	_, err := u.db.Exec("insert into followers (user_id, follower_id) values ($1, $2) ON CONFLICT DO NOTHING;", userId, followId)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
