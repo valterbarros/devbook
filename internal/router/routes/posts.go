@@ -1,0 +1,39 @@
+package routes
+
+import (
+	"example/devbook/internal/controllers"
+	"net/http"
+)
+
+var postRoutes = []Route{
+	{
+		URI:     "/posts",
+		Method:  http.MethodPost,
+		Fn:      controllers.CreatePost,
+		HasAuth: true,
+	},
+	{
+		URI:     "/posts",
+		Method:  http.MethodGet,
+		Fn:      controllers.SearchPosts,
+		HasAuth: true,
+	},
+	{
+		URI:     "/posts/{postId}",
+		Method:  http.MethodGet,
+		Fn:      controllers.GetPost,
+		HasAuth: true,
+	},
+	{
+		URI:     "/posts{postId}",
+		Method:  http.MethodPut,
+		Fn:      controllers.UpdatePost,
+		HasAuth: true,
+	},
+	{
+		URI:     "/posts{postId}",
+		Method:  http.MethodDelete,
+		Fn:      controllers.DeletePost,
+		HasAuth: true,
+	},
+}

@@ -5,7 +5,7 @@ import (
 	"net/http"
 )
 
-var rotaLogin = Route{
+var routeLogin = Route{
 	URI:     "/login",
 	Method:  http.MethodPost,
 	Fn:      controllers.Login,
