@@ -96,6 +96,16 @@ func (u users) Update(id int, user models.User) error {
 	return nil
 }
 
+func (u users) UpdatePassword(id int, password string) error {
+	_, err := u.db.Exec("update users set password = $1 where id = $2", password, id)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
 func (u users) Delete(id int) error {
 	_, err := u.db.Exec("delete from users where id = $1", id)
 
@@ -220,4 +230,16 @@ func (u users) Following(id int) ([]models.User, error) {
 	}
 
 	return users, nil
+}
+
+func (u users) GetPassword(id int) (string, error) {
+	line := u.db.QueryRow("select password from users where id = $1", id)
+
+	var user models.User
+
+	if err := line.Scan(&user.Password); err != nil {
+		return "", err
+	}
+
+	return user.Password, nil
 }

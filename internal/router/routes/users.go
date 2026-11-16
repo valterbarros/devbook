@@ -60,4 +60,10 @@ var routeUsers = []Route{
 		Fn:      controllers.FindFollowing,
 		HasAuth: true,
 	},
+	{
+		URI:     "/users/{userId}/update-password",
+		Method:  http.MethodPost,
+		Fn:      controllers.UpdatePassword,
+		HasAuth: true,
+	},
 }

@@ -7,6 +7,7 @@ import (
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
+	"example/devbook/internal/security"
 	"example/devbook/models"
 	"fmt"
 	"io"
@@ -316,4 +317,69 @@ func FindFollowing(w http.ResponseWriter, r *http.Request) {
 	}
 
 	responses.JSON(w, http.StatusOK, following)
+}
+
+func UpdatePassword(w http.ResponseWriter, r *http.Request) {
+	params := mux.Vars(r)
+	id, err := strconv.Atoi(params["userId"])
+
+	followId, err := auth.ExtractUserId(r)
+	if err != nil {
+		responses.Err(w, http.StatusUnauthorized, err)
+		return
+	}
+
+	if id != followId {
+		responses.Err(w, http.StatusForbidden, errors.New("not possible to update password from other user"))
+		return
+	}
+
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		responses.Err(w, http.StatusUnprocessableEntity, err)
+		return
+	}
+
+	var password models.Password
+
+	if err = json.Unmarshal(body, &password); err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoUsers(db)
+
+	actualPassword, err := repo.GetPassword(id)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	if err = security.CheckPass(actualPassword, password.Actual); err != nil {
+		responses.Err(w, http.StatusUnauthorized, err)
+		return
+	}
+
+	passWithHash, err := security.Hash(password.New)
+	if err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
+	if err = repo.UpdatePassword(id, string(passWithHash)); err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, http.StatusOK, nil)
 }
