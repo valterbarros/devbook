@@ -9,6 +9,9 @@ import (
 	"example/devbook/models"
 	"io"
 	"net/http"
+	"strconv"
+
+	"github.com/gorilla/mux"
 )
 
 func CreatePost(w http.ResponseWriter, r *http.Request) {
@@ -33,6 +36,11 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 
 	post.AuthorId = userId
 
+	if err = post.Prepare(); err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
 	db, err := db.Connect()
 
 	if err != nil {
@@ -54,6 +62,32 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 }
 
 func SearchPosts(w http.ResponseWriter, r *http.Request) {}
-func GetPost(w http.ResponseWriter, r *http.Request)     {}
-func UpdatePost(w http.ResponseWriter, r *http.Request)  {}
-func DeletePost(w http.ResponseWriter, r *http.Request)  {}
+func GetPost(w http.ResponseWriter, r *http.Request) {
+	parametros := mux.Vars(r)
+	postId, erro := strconv.ParseUint(parametros["postId"], 10, 64)
+	if erro != nil {
+		responses.Err(w, http.StatusBadRequest, erro)
+		return
+	}
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoPosts(db)
+	post, err := repo.PostById(int(postId))
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, 200, post)
+}
+func UpdatePost(w http.ResponseWriter, r *http.Request) {}
+func DeletePost(w http.ResponseWriter, r *http.Request) {}

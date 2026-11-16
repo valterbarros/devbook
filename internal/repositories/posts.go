@@ -23,3 +23,34 @@ func (p Posts) Create(post models.Post) (int, error) {
 
 	return id, nil
 }
+
+func (u Posts) PostById(id int) (models.Post, error) {
+	lines, err := u.db.Query(`
+		select p.id, COALESCE(p.likes, 0) AS likes, p.title, p.content, p.author_id, p.createdat, u.nick from posts p
+		inner join users u on u.id = p.author_id
+		where p.id = $1
+	`, id)
+
+	if err != nil {
+		return models.Post{}, err
+	}
+	defer lines.Close()
+
+	var post models.Post
+
+	if lines.Next() {
+		if err = lines.Scan(
+			&post.ID,
+			&post.Likes,
+			&post.Title,
+			&post.Content,
+			&post.AuthorId,
+			&post.CreatedAt,
+			&post.AuthorNick,
+		); err != nil {
+			return models.Post{}, err
+		}
+	}
+
+	return post, nil
+}
