@@ -86,7 +86,7 @@ func SearchPosts(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.JSON(w, 200, posts)
+	responses.JSON(w, http.StatusOK, posts)
 }
 
 func GetPost(w http.ResponseWriter, r *http.Request) {
@@ -117,6 +117,12 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, 200, post)
 }
 func UpdatePost(w http.ResponseWriter, r *http.Request) {
+	userId, erro := auth.ExtractUserId(r)
+	if erro != nil {
+		responses.Err(w, http.StatusUnauthorized, erro)
+		return
+	}
+
 	params := mux.Vars(r)
 	postId, erro := strconv.Atoi(params["postId"])
 	if erro != nil {
@@ -141,7 +147,7 @@ func UpdatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if postSaved.ID != postId {
+	if postSaved.AuthorId != userId {
 		responses.Err(w, http.StatusInternalServerError, errors.New("It is not possible to update"))
 		return
 	}
@@ -172,4 +178,74 @@ func UpdatePost(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, http.StatusNoContent, nil)
 }
 
-func DeletePost(w http.ResponseWriter, r *http.Request) {}
+func DeletePost(w http.ResponseWriter, r *http.Request) {
+	userId, erro := auth.ExtractUserId(r)
+	if erro != nil {
+		responses.Err(w, http.StatusUnauthorized, erro)
+		return
+	}
+
+	parametros := mux.Vars(r)
+	postId, erro := strconv.Atoi(parametros["postId"])
+	if erro != nil {
+		responses.Err(w, http.StatusBadRequest, erro)
+		return
+	}
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoPosts(db)
+	postSaved, err := repo.PostById(postId)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	if postSaved.AuthorId != userId {
+		responses.Err(w, http.StatusInternalServerError, errors.New("It is not possible to update"))
+		return
+	}
+
+	if err = repo.Delete(postId); err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, http.StatusNoContent, nil)
+}
+
+func UserPosts(w http.ResponseWriter, r *http.Request) {
+	params := mux.Vars(r)
+	userId, erro := strconv.Atoi(params["userId"])
+	if erro != nil {
+		responses.Err(w, http.StatusBadRequest, erro)
+		return
+	}
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoPosts(db)
+	posts, err := repo.GetByUser(userId)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, http.StatusOK, posts)
+}

@@ -36,4 +36,10 @@ var postRoutes = []Route{
 		Fn:      controllers.DeletePost,
 		HasAuth: true,
 	},
+	{
+		URI:     "/users/{userId}/posts",
+		Method:  http.MethodGet,
+		Fn:      controllers.UserPosts,
+		HasAuth: true,
+	},
 }

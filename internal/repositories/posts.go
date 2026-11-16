@@ -59,7 +59,7 @@ func (u Posts) GetPosts(id int) ([]models.Post, error) {
 	lines, err := u.db.Query(`
 		select distinct p.id, COALESCE(p.likes, 0) AS likes, p.title, p.content, p.author_id, p.createdat, u.nick from posts p
 		inner join users u on u.id = p.author_id
-		inner join followers f on f.user_id = p.author_id
+		left join followers f on f.user_id = p.author_id
 		where u.id = $1 or f.follower_id = $2
 		order by 1 desc
 	`, id, id)
@@ -103,4 +103,52 @@ func (u Posts) Update(id int, post models.Post) error {
 	}
 
 	return nil
+}
+
+func (u Posts) Delete(id int) error {
+	_, err := u.db.Exec("delete from posts where id = $1", id)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (u Posts) GetByUser(id int) ([]models.Post, error) {
+	lines, err := u.db.Query(`
+		select distinct p.id, COALESCE(p.likes, 0) AS likes, p.title, p.content, p.author_id, p.createdat, u.nick from posts p
+		inner join users u on u.id = p.author_id
+		where p.author_id = $1
+	`, id)
+	if err != nil {
+		return nil, err
+	}
+	defer lines.Close()
+
+	var posts []models.Post
+
+	for lines.Next() {
+		var post models.Post
+
+		if err = lines.Scan(
+			&post.ID,
+			&post.Likes,
+			&post.Title,
+			&post.Content,
+			&post.AuthorId,
+			&post.CreatedAt,
+			&post.AuthorNick,
+		); err != nil {
+			return nil, err
+		}
+
+		posts = append(posts, post)
+	}
+
+	if err := lines.Err(); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
 }
