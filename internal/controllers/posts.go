@@ -61,7 +61,33 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, 200, post)
 }
 
-func SearchPosts(w http.ResponseWriter, r *http.Request) {}
+func SearchPosts(w http.ResponseWriter, r *http.Request) {
+	userIdToken, err := auth.ExtractUserId(r)
+	if err != nil {
+		responses.Err(w, http.StatusUnauthorized, err)
+		return
+	}
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoPosts(db)
+	posts, err := repo.GetPosts(userIdToken)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, 200, posts)
+}
+
 func GetPost(w http.ResponseWriter, r *http.Request) {
 	parametros := mux.Vars(r)
 	postId, erro := strconv.ParseUint(parametros["postId"], 10, 64)

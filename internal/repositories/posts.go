@@ -54,3 +54,43 @@ func (u Posts) PostById(id int) (models.Post, error) {
 
 	return post, nil
 }
+
+func (u Posts) GetPosts(id int) ([]models.Post, error) {
+	lines, err := u.db.Query(`
+		select distinct p.id, COALESCE(p.likes, 0) AS likes, p.title, p.content, p.author_id, p.createdat, u.nick from posts p
+		inner join users u on u.id = p.author_id
+		inner join followers f on f.user_id = p.author_id
+		where u.id = $1 or f.follower_id = $2
+		order by 1 desc
+	`, id, id)
+	if err != nil {
+		return nil, err
+	}
+	defer lines.Close()
+
+	var posts []models.Post
+
+	for lines.Next() {
+		var post models.Post
+
+		if err = lines.Scan(
+			&post.ID,
+			&post.Likes,
+			&post.Title,
+			&post.Content,
+			&post.AuthorId,
+			&post.CreatedAt,
+			&post.AuthorNick,
+		); err != nil {
+			return nil, err
+		}
+
+		posts = append(posts, post)
+	}
+
+	if err := lines.Err(); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
