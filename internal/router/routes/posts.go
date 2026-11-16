@@ -25,13 +25,13 @@ var postRoutes = []Route{
 		HasAuth: true,
 	},
 	{
-		URI:     "/posts{postId}",
+		URI:     "/posts/{postId}",
 		Method:  http.MethodPut,
 		Fn:      controllers.UpdatePost,
 		HasAuth: true,
 	},
 	{
-		URI:     "/posts{postId}",
+		URI:     "/posts/{postId}",
 		Method:  http.MethodDelete,
 		Fn:      controllers.DeletePost,
 		HasAuth: true,

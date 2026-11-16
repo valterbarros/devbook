@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"encoding/json"
+	"errors"
 	"example/devbook/internal/auth"
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
@@ -115,5 +116,60 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 
 	responses.JSON(w, 200, post)
 }
-func UpdatePost(w http.ResponseWriter, r *http.Request) {}
+func UpdatePost(w http.ResponseWriter, r *http.Request) {
+	params := mux.Vars(r)
+	postId, erro := strconv.Atoi(params["postId"])
+	if erro != nil {
+		responses.Err(w, http.StatusBadRequest, erro)
+		return
+	}
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoPosts(db)
+	postSaved, err := repo.PostById(postId)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	if postSaved.ID != postId {
+		responses.Err(w, http.StatusInternalServerError, errors.New("It is not possible to update"))
+		return
+	}
+
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		responses.Err(w, http.StatusUnprocessableEntity, err)
+		return
+	}
+
+	var post models.Post
+
+	if err = json.Unmarshal(body, &post); err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
+	if err = post.Prepare(); err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
+	if err = repo.Update(postId, post); err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	responses.JSON(w, http.StatusNoContent, nil)
+}
+
 func DeletePost(w http.ResponseWriter, r *http.Request) {}

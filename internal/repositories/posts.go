@@ -94,3 +94,13 @@ func (u Posts) GetPosts(id int) ([]models.Post, error) {
 
 	return posts, nil
 }
+
+func (u Posts) Update(id int, post models.Post) error {
+	_, err := u.db.Exec("update posts set title = $1, content = $2 where id = $3", post.Title, post.Content, id)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
