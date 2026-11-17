@@ -27,5 +27,8 @@ func Configure(r *mux.Router) *mux.Router {
 		}
 	}
 
+	fileServer := http.FileServer(http.Dir("./internal/assets"))
+	r.PathPrefix("/internal/assets/").Handler(http.StripPrefix("/internal/assets/", fileServer))
+
 	return r
 }
