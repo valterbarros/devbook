@@ -2,6 +2,7 @@ package routes
 
 import (
 	"example/devbook/internal/controllers/api"
+	"example/devbook/internal/controllers/web"
 	"net/http"
 )
 
@@ -65,5 +66,11 @@ var routeUsers = []Route{
 		Method:  http.MethodPost,
 		Fn:      api.UpdatePassword,
 		HasAuth: true,
+	},
+	{
+		URI:     "/create-user",
+		Method:  http.MethodGet,
+		Fn:      web.LoadCreateUser,
+		HasAuth: false,
 	},
 }
