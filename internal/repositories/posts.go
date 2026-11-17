@@ -152,3 +152,30 @@ func (u Posts) GetByUser(id int) ([]models.Post, error) {
 
 	return posts, nil
 }
+
+func (u Posts) Like(id int) error {
+	_, err := u.db.Exec("update posts set likes = coalesce(likes, 0) + 1 where id = $1", id)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (u Posts) DisLike(id int) error {
+	_, err := u.db.Exec(`
+	update posts set likes =
+	CASE
+		WHEN likes > 0 THEN likes - 1
+		ELSE 0
+	END
+	where id = $1
+	`, id)
+
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
