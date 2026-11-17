@@ -3,6 +3,7 @@ package main
 import (
 	"example/devbook/internal/config"
 	"example/devbook/internal/router"
+	"example/devbook/internal/utils"
 	"fmt"
 	"log"
 	"net/http"
@@ -22,9 +23,10 @@ import (
 
 func main() {
 	config.Load()
+	utils.LoadTemplates()
 
 	r := router.Generate()
 
-	fmt.Println("Listening at port:", config.Port)
+	fmt.Printf("Listening at http://localhost:%d", config.Port)
 	log.Fatal(http.ListenAndServe(fmt.Sprintf(":%d", config.Port), r))
 }

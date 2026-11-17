@@ -1,7 +1,7 @@
 package routes
 
 import (
-	"example/devbook/internal/controllers"
+	"example/devbook/internal/controllers/api"
 	"net/http"
 )
 
@@ -9,49 +9,49 @@ var postRoutes = []Route{
 	{
 		URI:     "/posts",
 		Method:  http.MethodPost,
-		Fn:      controllers.CreatePost,
+		Fn:      api.CreatePost,
 		HasAuth: true,
 	},
 	{
 		URI:     "/posts",
 		Method:  http.MethodGet,
-		Fn:      controllers.SearchPosts,
+		Fn:      api.SearchPosts,
 		HasAuth: true,
 	},
 	{
 		URI:     "/posts/{postId}",
 		Method:  http.MethodGet,
-		Fn:      controllers.GetPost,
+		Fn:      api.GetPost,
 		HasAuth: true,
 	},
 	{
 		URI:     "/posts/{postId}",
 		Method:  http.MethodPut,
-		Fn:      controllers.UpdatePost,
+		Fn:      api.UpdatePost,
 		HasAuth: true,
 	},
 	{
 		URI:     "/posts/{postId}",
 		Method:  http.MethodDelete,
-		Fn:      controllers.DeletePost,
+		Fn:      api.DeletePost,
 		HasAuth: true,
 	},
 	{
 		URI:     "/users/{userId}/posts",
 		Method:  http.MethodGet,
-		Fn:      controllers.UserPosts,
+		Fn:      api.UserPosts,
 		HasAuth: true,
 	},
 	{
 		URI:     "/posts/{postId}/like",
 		Method:  http.MethodPost,
-		Fn:      controllers.LikePost,
+		Fn:      api.LikePost,
 		HasAuth: true,
 	},
 	{
 		URI:     "/posts/{postId}/dislike",
 		Method:  http.MethodPost,
-		Fn:      controllers.DislikePost,
+		Fn:      api.DislikePost,
 		HasAuth: true,
 	},
 }
