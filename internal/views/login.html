@@ -9,15 +9,15 @@
   <body>
     <h1>Pagina de login</h1>
 
-    <form action="">
+    <form action="/login" method="post">
       <label for="">
         Email
-        <input type="text" name="" id="">
+        <input type="text" name="email" id="">
       </label>
       <br>
       <label for="">
         Senha
-        <input type="password" name="" id="">
+        <input type="password" name="password" id="">
       </label>
       <br>
       <a href="/create-user">Click to create user</a>
@@ -25,4 +25,6 @@
       <button type="submit">Enviar</button>
     </form>
   </body>
+
+  <script src="/internal/assets/login.js"></script>
 </html>
