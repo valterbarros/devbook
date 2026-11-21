@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"example/devbook/internal/auth"
+	"example/devbook/internal/cookies"
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
@@ -10,6 +11,7 @@ import (
 	"example/devbook/models"
 	"io"
 	"net/http"
+	"strconv"
 )
 
 func Login(w http.ResponseWriter, r *http.Request) {
@@ -50,6 +52,11 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	token, err := auth.CreateToken(usr.ID)
 	if err != nil {
 		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	if err = cookies.Save(w, strconv.Itoa(usr.ID), token); err != nil {
+		responses.Err(w, http.StatusUnprocessableEntity, err)
 		return
 	}
 

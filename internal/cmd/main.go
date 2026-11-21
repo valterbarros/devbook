@@ -2,6 +2,7 @@ package main
 
 import (
 	"example/devbook/internal/config"
+	"example/devbook/internal/cookies"
 	"example/devbook/internal/router"
 	"example/devbook/internal/utils"
 	"fmt"
@@ -21,8 +22,17 @@ import (
 // 	fmt.Println("strBase64", strBase64)
 // }
 
+// func init() {
+// 	hashKey := hex.EncodeToString(securecookie.GenerateRandomKey(16))
+// 	fmt.Println(hashKey)
+
+// 	blockKey := hex.EncodeToString(securecookie.GenerateRandomKey(16))
+// 	fmt.Println(blockKey)
+// }
+
 func main() {
 	config.Load()
+	cookies.Config()
 	utils.LoadTemplates()
 
 	r := router.Generate()
