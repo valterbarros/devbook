@@ -13,6 +13,10 @@ var (
 	StrDatabase = ""
 	Port        = 0
 	SecretKey   []byte
+	// It is used to auth the cookie
+	HashKey []byte
+	// It is used to crypto the cookie data
+	BlockKey []byte
 )
 
 func Load() {
@@ -23,6 +27,9 @@ func Load() {
 	}
 
 	Port, err = strconv.Atoi(os.Getenv("API_PORT"))
+
+	HashKey = []byte(os.Getenv("HASH_KEY"))
+	BlockKey = []byte(os.Getenv("BLOCK_KEY"))
 
 	if err != nil {
 		Port = 1235
