@@ -21,7 +21,7 @@ window.addEventListener('submit', async (event) => {
     const result = await response.json();
     console.log('User logged:', result);
     // Optionally, redirect or show a success message
-    // window.location.assign('/home')
+    window.location.assign('/home')
   } catch (error) {
     console.error('Error:', error);
     // Optionally, show an error message to the user

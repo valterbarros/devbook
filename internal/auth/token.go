@@ -36,11 +36,6 @@ func ValidateToken(r *http.Request) error {
 		return err
 	}
 
-	var test any
-	test = ""
-	_, ok := test.(string)
-	fmt.Println("ok", ok)
-
 	if _, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
 		return nil
 	}
