@@ -3,9 +3,9 @@ package auth
 import (
 	"errors"
 	"example/devbook/internal/config"
+	"example/devbook/internal/cookies"
 	"fmt"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/dgrijalva/jwt-go"
@@ -44,13 +44,13 @@ func ValidateToken(r *http.Request) error {
 }
 
 func extractToken(r *http.Request) string {
-	token := r.Header.Get("Authorization")
+	cookie, err := cookies.Read(r)
 
-	if len(strings.Split(token, " ")) == 2 {
-		return strings.Split(token, " ")[1]
+	if err != nil {
+		return ""
 	}
 
-	return ""
+	return cookie["token"]
 }
 
 func ExtractUserId(r *http.Request) (int, error) {

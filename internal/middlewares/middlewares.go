@@ -2,7 +2,6 @@ package middlewares
 
 import (
 	"example/devbook/internal/auth"
-	"example/devbook/internal/responses"
 	"log"
 	"net/http"
 )
@@ -17,7 +16,7 @@ func Logger(next http.HandlerFunc) http.HandlerFunc {
 func Auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if err := auth.ValidateToken(r); err != nil {
-			responses.Err(w, http.StatusUnauthorized, err)
+			http.Redirect(w, r, "/login", http.StatusMovedPermanently)
 			return
 		}
 		next(w, r)

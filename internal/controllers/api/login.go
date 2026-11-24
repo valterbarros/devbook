@@ -15,6 +15,9 @@ import (
 )
 
 func Login(w http.ResponseWriter, r *http.Request) {
+	// TODO: convert it to use ParseForm
+	// err := r.ParseForm()
+	// fmt.Println("body", r.PostForm, err)
 	body, err := io.ReadAll(r.Body)
 
 	if err != nil {
