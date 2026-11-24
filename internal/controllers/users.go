@@ -25,8 +25,7 @@ func LoadCreateUser(w http.ResponseWriter, r *http.Request) {
 
 // TODO: Refactor to use ParseForm
 func CreateUser(w http.ResponseWriter, r *http.Request) {
-	fmt.Println("create user")
-	body, err := io.ReadAll(r.Body)
+	err := r.ParseForm()
 	if err != nil {
 		responses.Err(w, http.StatusUnprocessableEntity, err)
 		return
@@ -34,10 +33,10 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 
 	var user models.User
 
-	if err = json.Unmarshal(body, &user); err != nil {
-		responses.Err(w, http.StatusBadRequest, err)
-		return
-	}
+	user.Name = r.FormValue("name")
+	user.Email = r.FormValue("email")
+	user.Nick = r.FormValue("nick")
+	user.Password = r.FormValue("password")
 
 	if err = user.Prepare("newUser"); err != nil {
 		responses.Err(w, http.StatusBadRequest, err)
