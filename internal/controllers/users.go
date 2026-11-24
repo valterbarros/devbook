@@ -1,4 +1,4 @@
-package api
+package controllers
 
 import (
 	"encoding/json"
@@ -8,6 +8,7 @@ import (
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
 	"example/devbook/internal/security"
+	"example/devbook/internal/utils"
 	"example/devbook/models"
 	"fmt"
 	"io"
@@ -18,6 +19,11 @@ import (
 	"github.com/gorilla/mux"
 )
 
+func LoadCreateUser(w http.ResponseWriter, r *http.Request) {
+	utils.ExecuteTemplate(w, "create-user.html", nil)
+}
+
+// TODO: Refactor to use ParseForm
 func CreateUser(w http.ResponseWriter, r *http.Request) {
 	fmt.Println("create user")
 	body, err := io.ReadAll(r.Body)
@@ -111,6 +117,7 @@ func GetUsers(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, 200, users)
 }
 
+// TODO: Refactor to use ParseForm
 func UpdateUser(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	id, err := strconv.Atoi(params["userId"])
@@ -319,6 +326,7 @@ func FindFollowing(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, http.StatusOK, following)
 }
 
+// TODO: Refactor to use ParseForm
 func UpdatePassword(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	id, err := strconv.Atoi(params["userId"])

@@ -1,8 +1,7 @@
 package routes
 
 import (
-	"example/devbook/internal/controllers/api"
-	"example/devbook/internal/controllers/web"
+	"example/devbook/internal/controllers"
 	"net/http"
 )
 
@@ -10,67 +9,67 @@ var routeUsers = []Route{
 	{
 		URI:     "/users",
 		Method:  http.MethodPost,
-		Fn:      api.CreateUser,
+		Fn:      controllers.CreateUser,
 		HasAuth: false,
 	},
 	{
 		URI:     "/users",
 		Method:  http.MethodGet,
-		Fn:      api.GetUsers,
+		Fn:      controllers.GetUsers,
 		HasAuth: true,
 	},
 	{
 		URI:     "/users/{userId}",
 		Method:  http.MethodGet,
-		Fn:      api.GetUser,
+		Fn:      controllers.GetUser,
 		HasAuth: false,
 	},
 	{
 		URI:     "/users/{userId}",
 		Method:  http.MethodPut,
-		Fn:      api.UpdateUser,
+		Fn:      controllers.UpdateUser,
 		HasAuth: false,
 	},
 	{
 		URI:     "/users/{userId}",
 		Method:  http.MethodDelete,
-		Fn:      api.DeleteUser,
+		Fn:      controllers.DeleteUser,
 		HasAuth: false,
 	},
 	{
 		URI:     "/users/{userId}/follow",
 		Method:  http.MethodPost,
-		Fn:      api.FollowUser,
+		Fn:      controllers.FollowUser,
 		HasAuth: true,
 	},
 	{
 		URI:     "/users/{userId}/unfollow",
 		Method:  http.MethodPost,
-		Fn:      api.UnFollowUser,
+		Fn:      controllers.UnFollowUser,
 		HasAuth: true,
 	},
 	{
 		URI:     "/users/{userId}/followers",
 		Method:  http.MethodGet,
-		Fn:      api.FindFollowers,
+		Fn:      controllers.FindFollowers,
 		HasAuth: true,
 	},
 	{
 		URI:     "/users/{userId}/following",
 		Method:  http.MethodGet,
-		Fn:      api.FindFollowing,
+		Fn:      controllers.FindFollowing,
 		HasAuth: true,
 	},
 	{
 		URI:     "/users/{userId}/update-password",
 		Method:  http.MethodPost,
-		Fn:      api.UpdatePassword,
+		Fn:      controllers.UpdatePassword,
 		HasAuth: true,
 	},
 	{
 		URI:     "/create-user",
 		Method:  http.MethodGet,
-		Fn:      web.LoadCreateUser,
+		Fn:      controllers.LoadCreateUser,
 		HasAuth: false,
 	},
 }

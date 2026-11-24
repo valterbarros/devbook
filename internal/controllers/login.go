@@ -1,4 +1,4 @@
-package api
+package controllers
 
 import (
 	"encoding/json"
@@ -8,11 +8,16 @@ import (
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
 	"example/devbook/internal/security"
+	"example/devbook/internal/utils"
 	"example/devbook/models"
 	"io"
 	"net/http"
 	"strconv"
 )
+
+func LoadLogin(w http.ResponseWriter, r *http.Request) {
+	utils.ExecuteTemplate(w, "login.html", nil)
+}
 
 func Login(w http.ResponseWriter, r *http.Request) {
 	// TODO: convert it to use ParseForm

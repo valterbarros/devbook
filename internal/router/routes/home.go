@@ -1,13 +1,13 @@
 package routes
 
 import (
-	"example/devbook/internal/controllers/web"
+	"example/devbook/internal/controllers"
 	"net/http"
 )
 
 var homeRoute = Route{
 	URI:     "/home",
 	Method:  http.MethodGet,
-	Fn:      web.LoadHome,
+	Fn:      controllers.LoadHome,
 	HasAuth: true,
 }

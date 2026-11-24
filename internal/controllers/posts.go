@@ -1,4 +1,4 @@
-package api
+package controllers
 
 import (
 	"encoding/json"
@@ -15,6 +15,7 @@ import (
 	"github.com/gorilla/mux"
 )
 
+// TODO: Refactor to use ParseForm
 func CreatePost(w http.ResponseWriter, r *http.Request) {
 	userId, err := auth.ExtractUserId(r)
 	if err != nil {
@@ -116,6 +117,8 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 
 	responses.JSON(w, 200, post)
 }
+
+// TODO: Refactor to use ParseForm
 func UpdatePost(w http.ResponseWriter, r *http.Request) {
 	userId, erro := auth.ExtractUserId(r)
 	if erro != nil {

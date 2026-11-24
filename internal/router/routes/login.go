@@ -1,8 +1,7 @@
 package routes
 
 import (
-	"example/devbook/internal/controllers/api"
-	"example/devbook/internal/controllers/web"
+	"example/devbook/internal/controllers"
 	"net/http"
 )
 
@@ -10,19 +9,19 @@ var routeLogin = []Route{
 	{
 		URI:     "/login",
 		Method:  http.MethodPost,
-		Fn:      api.Login,
+		Fn:      controllers.Login,
 		HasAuth: false,
 	},
 	{
 		URI:     "/",
 		Method:  http.MethodGet,
-		Fn:      web.LoadLogin,
+		Fn:      controllers.LoadLogin,
 		HasAuth: false,
 	},
 	{
 		URI:     "/login",
 		Method:  http.MethodGet,
-		Fn:      web.LoadLogin,
+		Fn:      controllers.LoadLogin,
 		HasAuth: false,
 	},
 }
