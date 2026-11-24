@@ -6,6 +6,10 @@ import (
 	"net/http"
 )
 
+type ErrAPI struct {
+	Err string `json:"erro"`
+}
+
 func JSON(w http.ResponseWriter, statusCode int, data any) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(statusCode)
