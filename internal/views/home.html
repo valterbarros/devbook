@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DevBook</title>
+  <link href="/internal/assets/css/bootstrap.css" rel="stylesheet" />
 </head>
 
 <body>
@@ -31,16 +32,18 @@
           </form>
         </fieldset>
       </div>
-      isnide home
       <div class="col-xs-12 col-sm-12 col-md-7 col-lg-7 col-xl-7">
         {{ range .Posts }}
-          <p>ID do post: {{ .AuthorId }}</p>
-          <p>ID da sessão: {{ $.UserId }}</p>
-          <p>Título: {{ .Title }}</p>
+          {{ if (eq .AuthorId $.UserId) }}
+            {{ template "post-with-permission" . }}
+          {{ else }}
+            {{ template "post-without-permission" . }}
+          {{ end }}
         {{ end }}
       </div>
     </div>
   </div>
+  {{ template "footer" }}
 
   <!-- <script src="/assets/js/publicacoes.js"></script> -->
 </body>
