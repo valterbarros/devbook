@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"example/devbook/internal/auth"
 	"example/devbook/internal/cookies"
 	"example/devbook/internal/db"
@@ -10,7 +9,6 @@ import (
 	"example/devbook/internal/security"
 	"example/devbook/internal/utils"
 	"example/devbook/models"
-	"io"
 	"net/http"
 	"strconv"
 )
@@ -20,10 +18,7 @@ func LoadLogin(w http.ResponseWriter, r *http.Request) {
 }
 
 func Login(w http.ResponseWriter, r *http.Request) {
-	// TODO: convert it to use ParseForm
-	// err := r.ParseForm()
-	// fmt.Println("body", r.PostForm, err)
-	body, err := io.ReadAll(r.Body)
+	err := r.ParseForm()
 
 	if err != nil {
 		responses.Err(w, http.StatusUnprocessableEntity, err)
@@ -31,9 +26,8 @@ func Login(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var user models.User
-	if err = json.Unmarshal(body, &user); err != nil {
-		responses.Err(w, http.StatusInternalServerError, err)
-	}
+	user.Email = r.FormValue("email")
+	user.Password = r.FormValue("password")
 
 	db, err := db.Connect()
 
@@ -68,5 +62,5 @@ func Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.JSON(w, http.StatusOK, map[string]any{"id": usr.ID, "token": token})
+	http.Redirect(w, r, "/home", http.StatusMovedPermanently)
 }
