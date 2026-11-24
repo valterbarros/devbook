@@ -63,6 +63,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, 200, post)
 }
 
+// TODO: remove or reuse service
 func SearchPosts(w http.ResponseWriter, r *http.Request) {
 	userIdToken, err := auth.ExtractUserId(r)
 	if err != nil {
