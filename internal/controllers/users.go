@@ -61,7 +61,7 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.JSON(w, 200, user)
+	http.Redirect(w, r, "/home", http.StatusMovedPermanently)
 }
 
 func GetUser(w http.ResponseWriter, r *http.Request) {

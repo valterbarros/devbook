@@ -1,41 +1,41 @@
-<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create User</title>
-  </head>
-  <body>
-    <h1>Pagina de criação de usuário</h1>
 
-    <form action="/users" method="POST">
-      <label for="">
-        Nome
-        <input type="text" name="name" id="">
-      </label>
-      <br>
-      <label for="">
-        Email
-        <input type="text" name="email" id="">
-      </label>
-      <br>
-      <label for="">
-        Nick
-        <input type="text" name="nick" id="">
-      </label>
-      <br>
-      <label for="">
-        Senha
-        <input type="password" name="password" id="">
-      </label>
-      <br>
-      <label for="">
-        Confirme a senha
-        <input type="password" name="confirmPassword" id="">
-      </label>
-      <br>
-      <button type="submit">Enviar</button>
-    </form>    
-    <script src="/internal/assets/create-user.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cadastro de Usuários</title>
+
+  <link rel="stylesheet" type="text/css" href="/internal/assets/css/login.css">
+</head>
+
+<body>
+  <div class="container-login">
+    <div>
+      <form class="devbook-form" id="formulario-cadastro" action="/users" method="POST" autocomplete="off">
+        <span>Crie a sua conta agora mesmo!</span>
+        <div>
+          <input type="text" name="name" id="name" autocomplete="off" placeholder="Digite o seu nome" required="required">
+        </div>
+        <div>
+          <input type="text" name="email" id="email" autocomplete="off" placeholder="Digite o seu e-mail" required="required">
+        </div>
+        <div>
+          <input type="text" name="nick" id="nick" autocomplete="off" placeholder="Digite o seu nick" required="required">
+        </div>
+        <div>
+          <input type="password" name="password" id="password" autocomplete="off" placeholder="Digite a sua senha" required="required">
+        </div>
+        <div>
+          <input type="password" name="confirmPassword" id="confirmar-senha" autocomplete="off" placeholder="Confirme a sua senha"
+            required="required">
+        </div>
+        <a href="/login"> Clique aqui para fazer o login </a>
+        <button type="submit" class="btn-devbook">Cadastrar</button>
+      </form>
+    </div>
+  </div>
+  {{ template "scripts" }}
+  <script src="/internal/assets/js/create-user.js"></script>
+</body>
+
 </html>

@@ -5,7 +5,6 @@ import (
 	"example/devbook/internal/responses"
 	"example/devbook/internal/services"
 	"example/devbook/internal/utils"
-	"example/devbook/models"
 	"net/http"
 	"strconv"
 )
@@ -22,11 +21,8 @@ func LoadHome(w http.ResponseWriter, r *http.Request) {
 
 	userId, _ := strconv.Atoi(cookie["id"])
 
-	utils.ExecuteTemplate(w, "home.html", struct {
-		Posts  []models.Post
-		UserId int
-	}{
-		Posts:  posts,
-		UserId: userId,
+	utils.ExecuteTemplate(w, "home.html", map[string]any{
+		"Posts":  posts,
+		"UserId": userId,
 	})
 }
