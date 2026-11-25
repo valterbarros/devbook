@@ -285,7 +285,7 @@ func LikePost(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, http.StatusNoContent, nil)
 }
 
-func DislikePost(w http.ResponseWriter, r *http.Request) {
+func UnlikePost(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	postId, erro := strconv.Atoi(params["postId"])
 	if erro != nil {

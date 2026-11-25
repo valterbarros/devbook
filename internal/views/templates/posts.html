@@ -1,6 +1,6 @@
 {{ define "likes" }}
-  <i class="fas fa-heart curtir-publicacao" style="cursor: pointer;"></i>
-  <span> {{ .Likes }} </span>
+  <i class="fas fa-heart curtir-publicacao like-button" style="cursor: pointer;"></i>
+  <span class="likes-count"> {{ .Likes }} </span>
 {{ end }}
 
 {{ define "edit" }}
@@ -21,7 +21,7 @@
 {{ end }}
 
 {{ define "post-with-permission" }}
-  <div class="jumbotron" data-publicacao-id="{{ .ID }}">
+  <div class="jumbotron" data-post-id="{{ .ID }}">
     {{ template "head-post" . }}
     <p>
       {{ template "likes" . }}
@@ -32,7 +32,7 @@
 {{ end }}
 
 {{ define "post-without-permission" }}
-  <div class="jumbotron" data-posts-id="{{ .ID }}">
+  <div class="jumbotron" data-post-id="{{ .ID }}">
     {{ template "head-post" . }}
     <p>
       {{ template "likes" . }}

@@ -49,9 +49,9 @@ var postRoutes = []Route{
 		HasAuth: true,
 	},
 	{
-		URI:     "/posts/{postId}/dislike",
+		URI:     "/posts/{postId}/unlike",
 		Method:  http.MethodPost,
-		Fn:      controllers.DislikePost,
+		Fn:      controllers.UnlikePost,
 		HasAuth: true,
 	},
 }
