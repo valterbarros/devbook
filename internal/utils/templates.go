@@ -1,8 +1,8 @@
 package utils
 
 import (
+	"fmt"
 	"html/template"
-	"log"
 	"net/http"
 )
 
@@ -14,9 +14,8 @@ func LoadTemplates() {
 }
 
 func ExecuteTemplate(w http.ResponseWriter, template string, data any) {
-	// TODO: return error
 	err := templates.ExecuteTemplate(w, template, data)
 	if err != nil {
-		log.Fatal(err)
+		fmt.Println("Error when execute template: ", err)
 	}
 }

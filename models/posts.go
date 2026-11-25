@@ -17,11 +17,11 @@ type Post struct {
 }
 
 func (u *Post) Prepare() error {
+	u.format()
+
 	if err := u.valid(); err != nil {
 		return err
 	}
-
-	u.format()
 
 	return nil
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"example/devbook/internal/auth"
+	"example/devbook/internal/controllers/helpers"
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
@@ -15,7 +16,6 @@ import (
 	"github.com/gorilla/mux"
 )
 
-// TODO: Refactor to use ParseForm
 func CreatePost(w http.ResponseWriter, r *http.Request) {
 	userId, err := auth.ExtractUserId(r)
 	if err != nil {
@@ -23,7 +23,8 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	body, err := io.ReadAll(r.Body)
+	err = r.ParseForm()
+
 	if err != nil {
 		responses.Err(w, http.StatusUnprocessableEntity, err)
 		return
@@ -31,15 +32,17 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 
 	var post models.Post
 
-	if err = json.Unmarshal(body, &post); err != nil {
-		responses.Err(w, http.StatusBadRequest, err)
-		return
-	}
-
+	post.Title = r.FormValue("title")
+	post.Content = r.FormValue("content")
 	post.AuthorId = userId
 
 	if err = post.Prepare(); err != nil {
-		responses.Err(w, http.StatusBadRequest, err)
+		err = helpers.RenderHome(w, r, helpers.NewHomePage(post, err))
+		if err != nil {
+			responses.Err(w, http.StatusInternalServerError, err)
+			return
+		}
+
 		return
 	}
 
@@ -60,7 +63,7 @@ func CreatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.JSON(w, 200, post)
+	http.Redirect(w, r, "/home", http.StatusSeeOther)
 }
 
 // TODO: remove or reuse service
