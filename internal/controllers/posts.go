@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"errors"
 	"example/devbook/internal/auth"
 	"example/devbook/internal/controllers/helpers"
@@ -9,7 +8,6 @@ import (
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
 	"example/devbook/models"
-	"io"
 	"net/http"
 	"strconv"
 
@@ -94,6 +92,7 @@ func SearchPosts(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, http.StatusOK, posts)
 }
 
+// TODO: remove or reuse service
 func GetPost(w http.ResponseWriter, r *http.Request) {
 	parametros := mux.Vars(r)
 	postId, erro := strconv.ParseUint(parametros["postId"], 10, 64)
@@ -122,7 +121,15 @@ func GetPost(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, 200, post)
 }
 
-// TODO: Refactor to use ParseForm
+func LoadPostEdit(w http.ResponseWriter, r *http.Request) {
+	err := helpers.RenderPostEdit(w, r, helpers.NewPostEditPage(models.Post{}, nil))
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+}
+
 func UpdatePost(w http.ResponseWriter, r *http.Request) {
 	userId, erro := auth.ExtractUserId(r)
 	if erro != nil {
@@ -159,7 +166,8 @@ func UpdatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	body, err := io.ReadAll(r.Body)
+	err = r.ParseForm()
+
 	if err != nil {
 		responses.Err(w, http.StatusUnprocessableEntity, err)
 		return
@@ -167,13 +175,17 @@ func UpdatePost(w http.ResponseWriter, r *http.Request) {
 
 	var post models.Post
 
-	if err = json.Unmarshal(body, &post); err != nil {
-		responses.Err(w, http.StatusBadRequest, err)
-		return
-	}
+	post.Title = r.FormValue("title")
+	post.Content = r.FormValue("content")
 
 	if err = post.Prepare(); err != nil {
-		responses.Err(w, http.StatusBadRequest, err)
+		err := helpers.RenderPostEdit(w, r, helpers.NewPostEditPage(post, err))
+
+		if err != nil {
+			responses.Err(w, http.StatusInternalServerError, err)
+			return
+		}
+
 		return
 	}
 
@@ -182,7 +194,7 @@ func UpdatePost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.JSON(w, http.StatusNoContent, nil)
+	http.Redirect(w, r, "/home", http.StatusSeeOther)
 }
 
 func DeletePost(w http.ResponseWriter, r *http.Request) {

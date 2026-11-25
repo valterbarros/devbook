@@ -7,6 +7,12 @@ import (
 
 var postRoutes = []Route{
 	{
+		URI:     "/posts/{postId}/edit",
+		Method:  http.MethodGet,
+		Fn:      controllers.LoadPostEdit,
+		HasAuth: true,
+	},
+	{
 		URI:     "/posts",
 		Method:  http.MethodPost,
 		Fn:      controllers.CreatePost,
@@ -26,7 +32,7 @@ var postRoutes = []Route{
 	},
 	{
 		URI:     "/posts/{postId}",
-		Method:  http.MethodPut,
+		Method:  http.MethodPost,
 		Fn:      controllers.UpdatePost,
 		HasAuth: true,
 	},

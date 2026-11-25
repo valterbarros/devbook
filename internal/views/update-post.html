@@ -1,0 +1,45 @@
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevBook - Atualizar Publicação - {{ .Form.Title }} </title>
+  <link href="/internal/assets/css/bootstrap.css" rel="stylesheet" />
+</head>
+
+<body>
+  {{ template "head" }}
+
+  <div class="container-fluid">
+    <div class="row mt-4">
+      <div class="col-12">
+        <form action="/posts/{{ .Form.ID }}" method="POST">
+          <h3>Atualizar Publicação</h3>
+          <div class="form-group">
+            <label for="titulo">Título</label>
+            <input type="text" class="form-control" id="titulo" name="title" required="required"
+              placeholder="Insira o título da sua publicação" value=" {{ .Form.Title }}">
+          </div>
+          <div class="form-group">
+            <label for="conteudo">Conteúdo</label>
+            <textarea class="form-control" id="conteudo" name="content" required="required"
+              placeholder="Escreva o conteúdo da sua publicação">{{ .Form.Content }}</textarea>
+          </div>
+          {{ if .Error }}
+            <p>
+              {{ .Error }}
+            </p>
+          {{ end }}
+          <button type="submit" id="atualizar-publicacao" class="btn btn-info" data-post-id="{{ .Form.ID }}">
+            Salvar Alterações
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {{ template "footer" }}
+  {{ template "scripts" }}
+</body>
+
+</html>
