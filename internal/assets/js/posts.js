@@ -34,4 +34,34 @@ window.addEventListener('DOMContentLoaded', function() {
       });
     });
   });
+  
+  const deleteButtons = document.querySelectorAll('.delete-post');
+  deleteButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      const parent = this.closest('div');
+      const postId = parent.dataset.postId;
+      const url = `/posts/${postId}`;
+
+      if (!confirm("Are you sure you want to delete this post?")) {
+        return;
+      }
+
+      fetch(url, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      .then((response) => {
+        if (response.ok) {
+          window.location.reload();
+        } else {
+          console.error('Error updating like status:', data.message);
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+      });
+    });
+  });
 });
