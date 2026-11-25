@@ -19,6 +19,7 @@ func Configure(r *mux.Router) *mux.Router {
 	routes = append(routes, routeLogin...)
 	routes = append(routes, postRoutes...)
 	routes = append(routes, homeRoute)
+	routes = append(routes, routeLogout)
 
 	for _, route := range routes {
 		if route.HasAuth {

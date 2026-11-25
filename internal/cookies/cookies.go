@@ -3,6 +3,7 @@ package cookies
 import (
 	"example/devbook/internal/config"
 	"net/http"
+	"time"
 
 	"github.com/gorilla/securecookie"
 )
@@ -47,4 +48,14 @@ func Read(r *http.Request) (map[string]string, error) {
 	}
 
 	return values, nil
+}
+
+func Delete(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     "data",
+		Value:    "",
+		Path:     "/",
+		HttpOnly: true,
+		Expires:  time.Unix(0, 0),
+	})
 }
