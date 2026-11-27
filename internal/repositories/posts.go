@@ -36,7 +36,7 @@ func (u Posts) PostById(id int) (models.Post, error) {
 	}
 	defer lines.Close()
 
-	var post models.Post
+	post := models.Post{}
 
 	if lines.Next() {
 		if err = lines.Scan(
@@ -68,10 +68,10 @@ func (u Posts) GetPosts(id int) ([]models.Post, error) {
 	}
 	defer lines.Close()
 
-	var posts []models.Post
+	posts := []models.Post{}
 
 	for lines.Next() {
-		var post models.Post
+		post := models.Post{}
 
 		if err = lines.Scan(
 			&post.ID,
@@ -126,10 +126,10 @@ func (u Posts) GetByUser(id int) ([]models.Post, error) {
 	}
 	defer lines.Close()
 
-	var posts []models.Post
+	posts := []models.Post{}
 
 	for lines.Next() {
-		var post models.Post
+		post := models.Post{}
 
 		if err = lines.Scan(
 			&post.ID,

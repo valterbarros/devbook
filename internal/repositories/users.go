@@ -36,10 +36,10 @@ func (u users) Search(nameOrNick string) ([]models.User, error) {
 	}
 	defer lines.Close()
 
-	var users []models.User
+	users := []models.User{}
 
 	for lines.Next() {
-		var user models.User
+		user := models.User{}
 
 		if err = lines.Scan(
 			&user.ID,
@@ -69,7 +69,7 @@ func (u users) UserById(id int) (models.User, error) {
 	}
 	defer lines.Close()
 
-	var user models.User
+	user := models.User{}
 
 	if lines.Next() {
 		if err = lines.Scan(
@@ -124,7 +124,7 @@ func (u users) UserByEmail(email string) (models.User, error) {
 	}
 	defer lines.Close()
 
-	var user models.User
+	user := models.User{}
 
 	if lines.Next() {
 		if err = lines.Scan(
@@ -170,10 +170,10 @@ func (u users) Followers(id int) ([]models.User, error) {
 
 	defer lines.Close()
 
-	var users []models.User
+	users := []models.User{}
 
 	for lines.Next() {
-		var user models.User
+		user := models.User{}
 
 		if err = lines.Scan(
 			&user.ID,
@@ -207,10 +207,10 @@ func (u users) Following(id int) ([]models.User, error) {
 
 	defer lines.Close()
 
-	var users []models.User
+	users := []models.User{}
 
 	for lines.Next() {
-		var user models.User
+		user := models.User{}
 
 		if err = lines.Scan(
 			&user.ID,
@@ -235,7 +235,7 @@ func (u users) Following(id int) ([]models.User, error) {
 func (u users) GetPassword(id int) (string, error) {
 	line := u.db.QueryRow("select password from users where id = $1", id)
 
-	var user models.User
+	user := models.User{}
 
 	if err := line.Scan(&user.Password); err != nil {
 		return "", err
