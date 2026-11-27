@@ -11,6 +11,25 @@ import (
 	"strings"
 )
 
+func GetUser(w http.ResponseWriter, r *http.Request, id int) (models.User, error) {
+	db, err := db.Connect()
+
+	if err != nil {
+		return models.User{}, err
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoUsers(db)
+	user, err := repo.UserById(id)
+
+	if err != nil {
+		return models.User{}, err
+	}
+
+	return user, nil
+}
+
 func GetUsers(w http.ResponseWriter, r *http.Request) ([]models.User, error) {
 	nameOrNick := strings.ToLower(r.URL.Query().Get("user"))
 

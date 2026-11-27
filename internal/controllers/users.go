@@ -107,26 +107,16 @@ func LoadEditUser(w http.ResponseWriter, r *http.Request) {
 	cookie, _ := cookies.Read(r)
 	loggedUser, _ := strconv.Atoi(cookie["id"])
 
-	db, err := db.Connect()
-
+	user, err := services.GetUser(w, r, loggedUser)
 	if err != nil {
 		responses.Err(w, http.StatusInternalServerError, err)
-		return
-	}
-
-	defer db.Close()
-
-	repo := repositories.NewRepoUsers(db)
-	user, err := repo.UserById(loggedUser)
-
-	if err != nil {
-		responses.Err(w, http.StatusBadRequest, err)
 		return
 	}
 
 	utils.ExecuteTemplate(w, "edit-user.html", user)
 }
 
+// TODO: remove or reuse service
 func GetUser(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	id, err := strconv.Atoi(params["userId"])
