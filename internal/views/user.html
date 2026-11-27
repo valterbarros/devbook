@@ -5,13 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DevBook - {{ .User.Name }} </title>
   <link href="/internal/assets/css/bootstrap.css" rel="stylesheet" />
+  <style>
+    .liked {
+      color: red;
+    }
+  </style>
 </head>
 
 <body>
   {{ template "head" }}
 
   {{ $FollowedBy := false }}
-  {{ range .User.Following }}
+  {{ range .User.Followers }}
     {{ if (eq .ID $.LoggedUser )}}
       {{ $FollowedBy = true}}
     {{ end }}
@@ -41,11 +46,11 @@
 
             <a href="#" class="card-link">
               {{ if $FollowedBy }}
-                <button id="parar-de-seguir" class="btn btn-info" data-user-id="{{ .User.ID }}">
+                <button id="stop-follow" class="btn btn-info" data-user-id="{{ .User.ID }}">
                   Parar de Seguir
                 </button>
               {{ else }}
-                <button id="seguir" class="btn btn-info" data-user-id="{{ .User.ID }}">
+                <button id="follow" class="btn btn-info" data-user-id="{{ .User.ID }}">
                   Seguir
                 </button>
               {{ end }}
@@ -81,8 +86,8 @@
   {{ template "footer" }}
   {{ template "scripts" }}
 
-  <!-- <script src="/assets/js/publicacoes.js"></script>
-  <script src="/assets/js/usuario.js"></script> -->
+  <script src="/internal/assets/js/user.js"></script>
+  <script src="/internal/assets/js/posts.js"></script>
 </body>
 
 </html>
