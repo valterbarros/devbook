@@ -1,10 +1,12 @@
 package services
 
 import (
+	"database/sql"
 	"example/devbook/internal/auth"
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
 	"example/devbook/models"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -58,4 +60,16 @@ func GetPost(w http.ResponseWriter, r *http.Request) (models.Post, error) {
 	}
 
 	return post, nil
+}
+
+func GetUserPost(id int, ch chan []models.Post, db *sql.DB) {
+	repo := repositories.NewRepoPosts(db)
+	posts, err := repo.GetByUser(id)
+
+	if err != nil {
+		fmt.Println("err: ", err)
+		ch <- nil
+	}
+
+	ch <- posts
 }

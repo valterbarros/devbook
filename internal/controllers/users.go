@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"example/devbook/internal/auth"
+	"example/devbook/internal/cookies"
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
@@ -66,7 +67,22 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func LoadUser(w http.ResponseWriter, r *http.Request) {
-	utils.ExecuteTemplate(w, "user.html", nil)
+	params := mux.Vars(r)
+	id, _ := strconv.Atoi(params["userId"])
+	user, err := services.GetUserRelation(id)
+
+	if err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
+	cookie, _ := cookies.Read(r)
+	loggedUser, _ := strconv.Atoi(cookie["id"])
+
+	utils.ExecuteTemplate(w, "user.html", map[string]any{
+		"User":       user,
+		"LoggedUser": loggedUser,
+	})
 }
 
 func GetUser(w http.ResponseWriter, r *http.Request) {
