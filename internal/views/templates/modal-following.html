@@ -6,8 +6,8 @@
                 <h2>Seguindo</h2>
             </div>
             <div class="modal-body">
-                {{ range .Seguindo }}
-                    <a href="/usuarios/{{ .ID }}">{{ .Nick }}</a> <br/>
+                {{ range .Following }}
+                    <a href="/user/{{ .ID }}">{{ .Nick }}</a> <br/>
                 {{ else }}
                     <p class="text-muted text-center">
                         Não está seguindo ninguém por enquanto...

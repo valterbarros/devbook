@@ -6,8 +6,8 @@
                 <h2>Seguidores</h2>
             </div>
             <div class="modal-body">
-                {{ range .Seguidores }}
-                    <a href="/usuarios/{{ .ID }}">{{ .Nick }}</a> <br/>
+                {{ range .Followers }}
+                    <a href="/user/{{ .ID }}">{{ .Nick }}</a> <br/>
                 {{ else }}
                     <p class="text-muted text-center">
                         Nenhum seguidor por enquanto...

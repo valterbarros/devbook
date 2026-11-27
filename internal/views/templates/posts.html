@@ -16,7 +16,7 @@
 {{ define "head-post" }}
   <h1 class="display-4"> {{ .Title }} </h1>
   <p class="lead">{{ .Content }}</p>
-  <a href="/usuarios/{{ .AuthorId }}"> {{ .AuthorNick }} - {{ .CreatedAt.Format "02/01/2006" }} </a>
+  <a href="/user/{{ .AuthorId }}"> {{ .AuthorNick }} - {{ .CreatedAt.Format "02/01/2006" }} </a>
   <hr class="my-4">
 {{ end }}
 
