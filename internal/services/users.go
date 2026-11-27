@@ -110,6 +110,7 @@ func GetUserRelation(id int) (models.User, error) {
 		Name:      user.Name,
 		Nick:      user.Nick,
 		Email:     user.Email,
+		CreatedAt: user.CreatedAt,
 		ID:        user.ID,
 		Followers: followers,
 		Following: following,
