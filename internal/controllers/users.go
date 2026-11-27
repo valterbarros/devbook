@@ -8,6 +8,7 @@ import (
 	"example/devbook/internal/repositories"
 	"example/devbook/internal/responses"
 	"example/devbook/internal/security"
+	"example/devbook/internal/services"
 	"example/devbook/internal/utils"
 	"example/devbook/models"
 	"fmt"
@@ -64,6 +65,10 @@ func CreateUser(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/home", http.StatusMovedPermanently)
 }
 
+func LoadUser(w http.ResponseWriter, r *http.Request) {
+	utils.ExecuteTemplate(w, "user.html", nil)
+}
+
 func GetUser(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	id, err := strconv.Atoi(params["userId"])
@@ -93,6 +98,18 @@ func GetUser(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, 200, users)
 }
 
+func LoadSearchUsers(w http.ResponseWriter, r *http.Request) {
+	users, err := services.GetUsers(w, r)
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	utils.ExecuteTemplate(w, "users.html", users)
+}
+
+// TODO: Remove it or user service
 func GetUsers(w http.ResponseWriter, r *http.Request) {
 	nameOrNick := strings.ToLower(r.URL.Query().Get("user"))
 

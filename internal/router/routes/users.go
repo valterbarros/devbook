@@ -19,6 +19,18 @@ var routeUsers = []Route{
 		HasAuth: true,
 	},
 	{
+		URI:     "/users-search",
+		Method:  http.MethodGet,
+		Fn:      controllers.LoadSearchUsers,
+		HasAuth: true,
+	},
+	{
+		URI:     "/user/{userId}",
+		Method:  http.MethodGet,
+		Fn:      controllers.LoadUser,
+		HasAuth: true,
+	},
+	{
 		URI:     "/users/{userId}",
 		Method:  http.MethodGet,
 		Fn:      controllers.GetUser,
