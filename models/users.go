@@ -16,6 +16,9 @@ type User struct {
 	Nick      string    `json:"nick,omitempty"`
 	Password  string    `json:"password,omitempty"`
 	CreatedAt time.Time `json:"createdAt,omitempty"`
+	Followers []User    `json:"followers"`
+	Following []User    `json:"following"`
+	Posts     []Post    `json:"posts"`
 }
 
 func (u *User) Prepare(step string) error {

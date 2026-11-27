@@ -1,9 +1,12 @@
 package services
 
 import (
+	"database/sql"
+	"errors"
 	"example/devbook/internal/db"
 	"example/devbook/internal/repositories"
 	"example/devbook/models"
+	"fmt"
 	"net/http"
 	"strings"
 )
@@ -27,4 +30,108 @@ func GetUsers(w http.ResponseWriter, r *http.Request) ([]models.User, error) {
 	}
 
 	return users, nil
+}
+
+func GetUserRelation(id int) (models.User, error) {
+	usersCh := make(chan models.User)
+	postsCh := make(chan []models.Post)
+	followersCh := make(chan []models.User)
+	followingCh := make(chan []models.User)
+
+	db, err := db.Connect()
+
+	if err != nil {
+		return models.User{}, err
+	}
+
+	defer db.Close()
+
+	go GetUser(id, usersCh, db)
+	go GetUserPost(id, postsCh, db)
+	go GetFollowers(id, followersCh, db)
+	go GetFollowing(id, followingCh, db)
+
+	var (
+		user      models.User
+		followers []models.User
+		following []models.User
+		posts     []models.Post
+	)
+
+	for range 4 {
+		select {
+		case userLoad := <-usersCh:
+			if userLoad.ID == 0 {
+				return models.User{}, errors.New("The user is not filled")
+			}
+
+			user = userLoad
+		case followersLoad := <-followersCh:
+			if followersLoad == nil {
+				return models.User{}, errors.New("The followers is not filled")
+			}
+
+			followers = followersLoad
+		case followingLoad := <-followingCh:
+			if followingLoad == nil {
+				return models.User{}, errors.New("The following is not filled")
+			}
+
+			following = followingLoad
+		case postLoad := <-postsCh:
+			if postLoad == nil {
+				return models.User{}, errors.New("The posts is not filled")
+			}
+
+			posts = postLoad
+		}
+	}
+
+	return models.User{
+		Name:      user.Name,
+		Nick:      user.Nick,
+		Email:     user.Email,
+		ID:        user.ID,
+		Followers: followers,
+		Following: following,
+		Posts:     posts,
+	}, nil
+}
+
+func GetUser(id int, ch chan models.User, db *sql.DB) {
+	repo := repositories.NewRepoUsers(db)
+	users, err := repo.UserById(id)
+
+	if err != nil {
+		fmt.Println("err: ", err)
+		ch <- models.User{}
+	}
+
+	ch <- users
+}
+
+func GetFollowers(id int, ch chan []models.User, db *sql.DB) {
+	repo := repositories.NewRepoUsers(db)
+
+	users, err := repo.Followers(id)
+
+	if err != nil {
+		fmt.Println("err: ", err)
+		ch <- nil
+	}
+
+	ch <- users
+}
+
+func GetFollowing(id int, ch chan []models.User, db *sql.DB) {
+	repo := repositories.NewRepoUsers(db)
+
+	users, err := repo.Following(id)
+
+	if err != nil {
+		fmt.Println("err: ", err)
+		ch <- nil
+	}
+
+	ch <- users
 }
