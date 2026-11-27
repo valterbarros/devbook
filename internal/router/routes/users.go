@@ -85,6 +85,12 @@ var routeUsers = []Route{
 		HasAuth: true,
 	},
 	{
+		URI:     "/update-password",
+		Method:  http.MethodGet,
+		Fn:      controllers.LoadUpdatePassword,
+		HasAuth: true,
+	},
+	{
 		URI:     "/users/{userId}/update-password",
 		Method:  http.MethodPost,
 		Fn:      controllers.UpdatePassword,

@@ -44,7 +44,7 @@
 									<button class="btn btn-info">Editar dados</button>
 								</a>
 
-								<a href="/atualizar-senha" class="card-link">
+								<a href="/update-password" class="card-link">
 									<button class="btn btn-info">Atualizar senha</button>
 								</a>
 							</div>
@@ -74,8 +74,8 @@
 			</div>
 		</div>
 
-		<a id="deletar-usuario" class="card-link">
-			<button class="btn btn-info">
+		<a id="delete-user" class="card-link">
+			<button class="btn btn-info" data-user-id="{{ .ID }}">
 				Excluir conta permanentemente
 			</button>
 		</a>

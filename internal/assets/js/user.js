@@ -35,3 +35,22 @@ document.querySelector("#follow")?.addEventListener("click", function() {
     console.error("Error:", error);
   });
 });
+
+document.querySelector("#delete-user")?.addEventListener("click", function(e) {
+  const userId = e.target.getAttribute("data-user-id");
+
+  fetch(`/users/${userId}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json"
+    }
+  })
+  .then(response => {
+    if (response.ok) {
+      window.location.reload();
+    }
+  })
+  .catch(error => {
+    console.error("Error:", error);
+  });
+});

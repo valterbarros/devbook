@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"errors"
 	"example/devbook/internal/auth"
 	"example/devbook/internal/cookies"
@@ -13,7 +12,6 @@ import (
 	"example/devbook/internal/utils"
 	"example/devbook/models"
 	"fmt"
-	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -114,6 +112,16 @@ func LoadEditUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	utils.ExecuteTemplate(w, "edit-user.html", user)
+}
+
+func LoadUpdatePassword(w http.ResponseWriter, r *http.Request) {
+	cookie, _ := cookies.Read(r)
+	loggedUser, _ := strconv.Atoi(cookie["id"])
+
+	utils.ExecuteTemplate(w, "update-password.html", map[string]any{
+		"Id":    loggedUser,
+		"Error": nil,
+	})
 }
 
 // TODO: remove or reuse service
@@ -266,7 +274,9 @@ func DeleteUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.JSON(w, 200, nil)
+	cookies.Delete(w)
+
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 func FollowUser(w http.ResponseWriter, r *http.Request) {
@@ -389,7 +399,6 @@ func FindFollowing(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, http.StatusOK, following)
 }
 
-// TODO: Refactor to use ParseForm
 func UpdatePassword(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	id, err := strconv.Atoi(params["userId"])
@@ -405,18 +414,24 @@ func UpdatePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	body, err := io.ReadAll(r.Body)
+	err = r.ParseForm()
 	if err != nil {
 		responses.Err(w, http.StatusUnprocessableEntity, err)
 		return
 	}
 
-	var password models.Password
+	if r.FormValue("new-password") != r.FormValue("confirm-password") {
+		utils.ExecuteTemplate(w, "update-password.html", map[string]any{
+			"Id":    followId,
+			"Error": "The new password confirmation dont match",
+		})
 
-	if err = json.Unmarshal(body, &password); err != nil {
-		responses.Err(w, http.StatusBadRequest, err)
 		return
 	}
+
+	var password models.Password
+	password.Actual = r.FormValue("password")
+	password.New = r.FormValue("new-password")
 
 	db, err := db.Connect()
 
@@ -452,5 +467,5 @@ func UpdatePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.JSON(w, http.StatusOK, nil)
+	http.Redirect(w, r, "/profile", http.StatusSeeOther)
 }
