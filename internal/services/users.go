@@ -46,10 +46,10 @@ func GetUserRelation(id int) (models.User, error) {
 
 	defer db.Close()
 
-	go GetUser(id, usersCh, db)
-	go GetUserPost(id, postsCh, db)
-	go GetFollowers(id, followersCh, db)
-	go GetFollowing(id, followingCh, db)
+	go getUser(id, usersCh, db)
+	go getUserPost(id, postsCh, db)
+	go getFollowers(id, followersCh, db)
+	go getFollowing(id, followingCh, db)
 
 	var (
 		user      models.User
@@ -98,7 +98,7 @@ func GetUserRelation(id int) (models.User, error) {
 	}, nil
 }
 
-func GetUser(id int, ch chan models.User, db *sql.DB) {
+func getUser(id int, ch chan models.User, db *sql.DB) {
 	repo := repositories.NewRepoUsers(db)
 	users, err := repo.UserById(id)
 
@@ -110,7 +110,7 @@ func GetUser(id int, ch chan models.User, db *sql.DB) {
 	ch <- users
 }
 
-func GetFollowers(id int, ch chan []models.User, db *sql.DB) {
+func getFollowers(id int, ch chan []models.User, db *sql.DB) {
 	repo := repositories.NewRepoUsers(db)
 
 	users, err := repo.Followers(id)
@@ -123,7 +123,7 @@ func GetFollowers(id int, ch chan []models.User, db *sql.DB) {
 	ch <- users
 }
 
-func GetFollowing(id int, ch chan []models.User, db *sql.DB) {
+func getFollowing(id int, ch chan []models.User, db *sql.DB) {
 	repo := repositories.NewRepoUsers(db)
 
 	users, err := repo.Following(id)

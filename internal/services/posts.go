@@ -62,7 +62,7 @@ func GetPost(w http.ResponseWriter, r *http.Request) (models.Post, error) {
 	return post, nil
 }
 
-func GetUserPost(id int, ch chan []models.Post, db *sql.DB) {
+func getUserPost(id int, ch chan []models.Post, db *sql.DB) {
 	repo := repositories.NewRepoPosts(db)
 	posts, err := repo.GetByUser(id)
 
