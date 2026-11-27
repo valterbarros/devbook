@@ -1,0 +1,94 @@
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>DevBook - Meu Perfil </title>
+		<link href="/internal/assets/css/bootstrap.css" rel="stylesheet" />
+		<style>
+    .liked {
+      color: red;
+    }
+  	</style>
+	</head>
+
+	<body>
+  {{ template "head" }}
+
+	<div class="container-fluid">
+		<div class="row mt-4">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">
+							Meu Perfil
+						</h5>
+						<h6 class="card-subtitle mb-2 text-muted">
+							{{ .Name }} - {{ .Nick }} - Membro Desde:
+							{{ .CreatedAt.Format "02/01/2006" }}
+						</h6>
+
+						<p class="card-text">
+							<a href="#" data-toggle="modal" data-target="#modal-seguidores">
+								Seguidores: {{ len .Followers }}
+							</a>
+						</p>
+						<p class="card-text" data-toggle="modal" data-target="#modal-seguindo">
+							<a href="#">
+								Seguindo: {{ len .Following }}
+							</a>
+						</p>
+
+						<div class="row">
+							<div class="col-12">
+								<a href="/user-edit" class="card-link">
+									<button class="btn btn-info">Editar dados</button>
+								</a>
+
+								<a href="/atualizar-senha" class="card-link">
+									<button class="btn btn-info">Atualizar senha</button>
+								</a>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="row mt-4">
+			<div class="col-12">
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Minhas Publicações</h5>
+						<p class="card-text">
+							{{ range .Posts }}
+								{{ template "post-with-permission" . }}
+							{{ else }}
+						<p class="text-muted text-center">
+							Nenhuma publicação por enquanto...
+						</p>
+						{{ end }}
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<a id="deletar-usuario" class="card-link">
+			<button class="btn btn-info">
+				Excluir conta permanentemente
+			</button>
+		</a>
+
+	</div>
+
+  {{ template "modal-followed" . }}
+  {{ template "modal-following" . }}
+
+  {{ template "footer" }}
+  {{ template "scripts" }}
+
+  <script src="/internal/assets/js/user.js"></script>
+  <script src="/internal/assets/js/posts.js"></script>
+	</body>
+</html>

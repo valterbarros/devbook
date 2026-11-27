@@ -31,6 +31,18 @@ var routeUsers = []Route{
 		HasAuth: true,
 	},
 	{
+		URI:     "/user-edit",
+		Method:  http.MethodGet,
+		Fn:      controllers.LoadEditUser,
+		HasAuth: true,
+	},
+	{
+		URI:     "/profile",
+		Method:  http.MethodGet,
+		Fn:      controllers.LoadProfile,
+		HasAuth: true,
+	},
+	{
 		URI:     "/users/{userId}",
 		Method:  http.MethodGet,
 		Fn:      controllers.GetUser,
@@ -38,7 +50,7 @@ var routeUsers = []Route{
 	},
 	{
 		URI:     "/users/{userId}",
-		Method:  http.MethodPut,
+		Method:  http.MethodPost,
 		Fn:      controllers.UpdateUser,
 		HasAuth: false,
 	},

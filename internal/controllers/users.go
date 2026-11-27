@@ -25,7 +25,6 @@ func LoadCreateUser(w http.ResponseWriter, r *http.Request) {
 	utils.ExecuteTemplate(w, "create-user.html", nil)
 }
 
-// TODO: Refactor to use ParseForm
 func CreateUser(w http.ResponseWriter, r *http.Request) {
 	err := r.ParseForm()
 	if err != nil {
@@ -79,10 +78,53 @@ func LoadUser(w http.ResponseWriter, r *http.Request) {
 	cookie, _ := cookies.Read(r)
 	loggedUser, _ := strconv.Atoi(cookie["id"])
 
+	if id == loggedUser {
+		http.Redirect(w, r, "/profile", 302)
+		return
+	}
+
 	utils.ExecuteTemplate(w, "user.html", map[string]any{
 		"User":       user,
 		"LoggedUser": loggedUser,
 	})
+}
+
+func LoadProfile(w http.ResponseWriter, r *http.Request) {
+	cookie, _ := cookies.Read(r)
+	loggedUser, _ := strconv.Atoi(cookie["id"])
+	user, err := services.GetUserRelation(loggedUser)
+
+	if err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
+	utils.ExecuteTemplate(w, "profile.html", user)
+}
+
+// TODO: move db code to service
+func LoadEditUser(w http.ResponseWriter, r *http.Request) {
+	cookie, _ := cookies.Read(r)
+	loggedUser, _ := strconv.Atoi(cookie["id"])
+
+	db, err := db.Connect()
+
+	if err != nil {
+		responses.Err(w, http.StatusInternalServerError, err)
+		return
+	}
+
+	defer db.Close()
+
+	repo := repositories.NewRepoUsers(db)
+	user, err := repo.UserById(loggedUser)
+
+	if err != nil {
+		responses.Err(w, http.StatusBadRequest, err)
+		return
+	}
+
+	utils.ExecuteTemplate(w, "edit-user.html", user)
 }
 
 func GetUser(w http.ResponseWriter, r *http.Request) {
@@ -149,7 +191,6 @@ func GetUsers(w http.ResponseWriter, r *http.Request) {
 	responses.JSON(w, 200, users)
 }
 
-// TODO: Refactor to use ParseForm
 func UpdateUser(w http.ResponseWriter, r *http.Request) {
 	params := mux.Vars(r)
 	id, err := strconv.Atoi(params["userId"])
@@ -165,7 +206,7 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	body, err := io.ReadAll(r.Body)
+	err = r.ParseForm()
 	if err != nil {
 		responses.Err(w, http.StatusUnprocessableEntity, err)
 		return
@@ -173,10 +214,10 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 
 	var user models.User
 
-	if err = json.Unmarshal(body, &user); err != nil {
-		responses.Err(w, http.StatusBadRequest, err)
-		return
-	}
+	user.Name = r.FormValue("name")
+	user.Email = r.FormValue("email")
+	user.Nick = r.FormValue("nick")
+	user.Password = r.FormValue("password")
 
 	if err = user.Prepare("update"); err != nil {
 		responses.Err(w, http.StatusBadRequest, err)
@@ -200,7 +241,7 @@ func UpdateUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responses.JSON(w, 200, nil)
+	http.Redirect(w, r, "/profile", http.StatusSeeOther)
 }
 
 func DeleteUser(w http.ResponseWriter, r *http.Request) {
